@@ -1,2 +1,5 @@
-# codeaibc-agha369-hardware-store
-hardware-store by Muhammad Masna
+# hardware-store
+
+Built by **Muhammad Masna** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/agha369/hardware-store/
