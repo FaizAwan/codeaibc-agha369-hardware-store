@@ -1,28 +1,20 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hardware Store Management System</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#f4f6fb;color:#17203a}header{background:linear-gradient(135deg,#4b2e83,#7c3aed);color:#fff;padding:18px}h1{margin:0;font-size:24px}.sub{opacity:.9}nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px}button{background:#7c3aed;color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer}button.alt{background:#fff;color:#4b2e83;border:1px solid #ccc}main{padding:0 16px 30px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 8px #0001}.big{font-size:24px;font-weight:700}input,select{padding:9px;border:1px solid #ccc;border-radius:8px;margin:4px}table{width:100%;background:#fff;border-collapse:collapse;border-radius:10px;overflow:hidden}td,th{padding:9px;border-bottom:1px solid #eee;text-align:left}.del{background:#dc2626;padding:5px 9px}.hidden{display:none}canvas{background:#fff;border-radius:12px;max-width:100%}
-</style></head><body><header><h1>Hardware Store Management System</h1><div class="sub">Retail And Trade • Modules: Products, Units, Bulk Stock, Barcode • Data saves in this browser (demo)</div></header>
-<nav id="nav"></nav><main id="main"></main>
-<script>
-const APP={"slug": "hardware-store", "name": "HardwareStore", "category": "RetailAndTrade", "modules": ["Products", "Units", "Bulk Stock", "Barcode"], "extra": "Unit (bag/kg/feet)"};const KEY='app_'+APP.slug;
-let db=JSON.parse(localStorage.getItem(KEY)||'null')||{customers:[{name:'Demo Customer',phone:'0300-0000000',extra:'Sample'}],items:[{name:'Demo Item',price:1000,stock:20,extra:'Sample'}],sales:[{name:'Demo Customer',item:'Demo Item',amount:1000,date:new Date().toISOString().slice(0,10)}],expenses:[{name:'Demo Expense',amount:200,date:new Date().toISOString().slice(0,10)}],records:{}};
-APP.modules.forEach(m=>{if(!db.records[m])db.records[m]=[]});
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
-function money(n){return 'Rs '+Number(n||0).toLocaleString()}
-let tab='Dashboard';const tabs=['Dashboard','Customers','Inventory','Sales','Expenses','Reports',...APP.modules];
-function render(){document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${t===tab?'':'alt'}" onclick="tab='${t.replace(/'/g,"\\'")}';render()">${t}</button>`).join('');
-let h='';const sales=db.sales.reduce((a,s)=>a+ +s.amount,0),exp=db.expenses.reduce((a,s)=>a+ +s.amount,0);
-if(tab==='Dashboard'){h=`<div class="cards"><div class="card">Total Sales<div class="big">${money(sales)}</div></div><div class="card">Expenses<div class="big">${money(exp)}</div></div><div class="card">Profit<div class="big">${money(sales-exp)}</div></div><div class="card">Customers<div class="big">${db.customers.length}</div></div><div class="card">Items<div class="big">${db.items.length}</div></div><div class="card">Stock Value<div class="big">${money(db.items.reduce((a,i)=>a+i.price*i.stock,0))}</div></div></div><h3>Recent Sales</h3>`+tbl(db.sales,['name','item','amount','date'],'sales')}
-else if(tab==='Customers'){h=form('customers',[['name','Customer Name'],['phone','Phone'],['extra',APP.extra]])+tbl(db.customers,['name','phone','extra'],'customers')}
-else if(tab==='Inventory'){h=form('items',[['name','Item Name'],['price','Price'],['stock','Stock'],['extra',APP.extra]])+tbl(db.items,['name','price','stock','extra'],'items')}
-else if(tab==='Sales'){h=form('sales',[['name','Customer'],['item','Item / Service'],['amount','Amount'],['date','Date']])+tbl(db.sales,['name','item','amount','date'],'sales')+`<br><button onclick="window.print()">Print Invoice / Report</button>`}
-else if(tab==='Expenses'){h=form('expenses',[['name','Expense'],['amount','Amount'],['date','Date']])+tbl(db.expenses,['name','amount','date'],'expenses')}
-else if(tab==='Reports'){h=`<div class="card"><h3>Report</h3><p>Sales: ${money(sales)}<br>Expenses: ${money(exp)}<br>Profit: ${money(sales-exp)}<br>Customers: ${db.customers.length}<br>Low stock items: ${db.items.filter(i=>i.stock<5).map(i=>i.name).join(', ')||'None'}</p><canvas id="c" width="520" height="220"></canvas><br><button onclick="window.print()">Print Report</button></div>`}
-else{h=`<h3>${tab}</h3>`+form('mod',[['name','Title / Name'],['amount','Amount'],['extra',APP.extra],['status','Status']])+tbl(db.records[tab],['name','amount','extra','status'],'mod')}
-document.getElementById('main').innerHTML=h;draw(sales,exp)}
-function form(kind,fields){return `<div class="card">${fields.map(f=>`<input id="f_${f[0]}" placeholder="${f[1]}">`).join('')}<button onclick="add('${kind}',${JSON.stringify(fields.map(f=>f[0])).replace(/"/g,'&quot;')})">Add</button></div><br>`}
-function add(kind,fields){let o={};fields.forEach(f=>o[f]=document.getElementById('f_'+f).value);if(!o.name){alert('Name required');return}['price','stock','amount'].forEach(k=>{if(o[k]!==undefined)o[k]=+o[k]||0});if(kind==='mod')db.records[tab].push(o);else db[kind].push(o);save();render()}
-function tbl(rows,cols,kind){if(!rows.length)return '<div class="card">No records yet.</div>';return `<table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr>${rows.map((r,i)=>`<tr>${cols.map(c=>`<td>${r[c]??''}</td>`).join('')}<td><button class="del" onclick="del('${kind}',${i})">Delete</button></td></tr>`).join('')}</table>`}
-function del(kind,i){if(kind==='mod')db.records[tab].splice(i,1);else db[kind].splice(i,1);save();render()}
-function draw(s,e){let c=document.getElementById('c');if(!c)return;let x=c.getContext('2d'),m=Math.max(s,e,1);x.fillStyle='#7c3aed';x.fillRect(80,200-(s/m*170),90,s/m*170);x.fillStyle='#dc2626';x.fillRect(260,200-(e/m*170),90,e/m*170);x.fillStyle='#000';x.fillText('Sales',105,215);x.fillText('Expenses',275,215)}
-render();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Store Management System</title>
+<meta name="description" content="Hardware store management system with products, units, bulk stock, barcode, inventory, sales and reports.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Hardware Store Management System</h1>
+<div class="sub">Retail And Trade &bull; Modules: Products, Units, Bulk Stock, Barcode &bull; Data saves in this browser (demo)</div>
+</header>
+<nav id="nav" aria-label="Main"></nav>
+<main id="main"></main>
+<noscript><p style="padding:16px">Please enable JavaScript to use this system.</p></noscript>
+<script src="script.js"></script>
+</body>
+</html>
