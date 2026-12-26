@@ -4,13 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PromptDuet — Free-for-Life AI Prompt Studio</title>
-<meta name="description" content="PromptDuet: a free-for-life prompt app with a ChatGPT-style and Claude-style duet, prompt improver, template library, history and dashboard. Runs in your browser, no API key.">
+<meta name="description" content="PromptDuet: a free-for-life prompt app with a ChatGPT-style and Claude-style duet, prompt improver, template library, history and dashboard. Admin-only, runs in your browser, no API key.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="bg"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="grid"></span></div>
-
-<!-- LOGIN / HERO -->
 <section id="gate">
   <div class="hero-copy">
     <div class="logo">◐ Prompt<span>Duet</span></div>
@@ -25,28 +23,23 @@
     <ul class="ticks"><li>⚡ Instant local answers</li><li>🪄 One-click prompt improver</li><li>📚 12 pro templates</li><li>🏆 Vote for the winner</li></ul>
   </div>
   <form id="loginForm" class="login-card">
-    <h2>Welcome back, Admin</h2><p>Sign in to open your prompt studio.</p>
-    <label>Username<input id="user" autocomplete="username" placeholder="admin" required></label>
-    <label>Password<input id="pass" type="password" autocomplete="current-password" placeholder="••••••••" required></label>
+    <h2>Admin sign in</h2><p>This studio is private. Sign in to continue.</p>
+    <label>Username<input id="user" autocomplete="username" placeholder="Enter username" required></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" placeholder="Enter password" required></label>
     <button class="primary big" type="submit">Enter PromptDuet →</button>
     <p id="loginErr" class="err" role="alert"></p>
-    <p class="hint">Owner access — username <b>admin</b> · password <b>admin269</b></p>
   </form>
 </section>
-
-<!-- APP -->
 <div id="app" hidden>
 <header>
   <div class="logo">◐ Prompt<span>Duet</span></div>
   <nav><a href="#studio">Studio</a><a href="#library">Library</a><a href="#dashboard">Dashboard</a></nav>
   <div class="head-actions"><span class="free">FREE FOR LIFE</span><button id="logout" class="ghost">Log out</button></div>
 </header>
-
 <section class="app-hero">
   <h1>What shall the duet<br><em>create for you today?</em></h1>
   <p>Nova answers fast and structured. Sage answers deep and thoughtful. You pick the winner.</p>
 </section>
-
 <main id="studio">
   <section class="composer card">
     <div class="modes" role="tablist">
@@ -68,7 +61,6 @@
     </div>
     <p class="muted small">Honest note: Nova &amp; Sage are free local engines styled after ChatGPT and Claude. They run entirely in your browser — that is why PromptDuet can be free for life with no key and no bills. Your prompts never leave this device.</p>
   </section>
-
   <section class="panels">
     <article class="panel nova-panel" id="novaPanel">
       <header><div class="avatar sm nova">◆</div><div><h3>Nova</h3><p>ChatGPT-style · fast &amp; structured</p></div><span class="status" id="novaStatus">ready</span></header>
@@ -82,12 +74,10 @@
     </article>
   </section>
   <p id="verdict" class="verdict" role="status"></p>
-
   <section id="library" class="card">
     <h2>📚 Prompt library <span class="muted">— tap a template to load it</span></h2>
     <div id="templates" class="templates"></div>
   </section>
-
   <section id="dashboard">
     <h2 class="dash-title">📊 Your dashboard</h2>
     <div class="stats">

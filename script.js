@@ -4,15 +4,13 @@ let db;try{db=JSON.parse(localStorage.getItem(KEY))||{history:[],nova:0,sage:0,w
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let mode='duet',lastPrompt='';
-
-/* ---------- login gate ---------- */
+/* ---------- admin-only login gate ---------- */
 function showApp(){$('gate').hidden=true;$('app').hidden=false;renderDash();}
-if(sessionStorage.getItem('pd_admin')==='1')showApp();
+if(sessionStorage.getItem('pd_admin_v2')==='1')showApp();
 $('loginForm').onsubmit=e=>{e.preventDefault();
-  if($('user').value.trim()==='admin'&&$('pass').value==='admin269'){sessionStorage.setItem('pd_admin','1');$('loginErr').textContent='';showApp();window.scrollTo(0,0);}
-  else{$('loginErr').textContent='Wrong username or password. Use admin / admin269.';}};
-$('logout').onclick=()=>{sessionStorage.removeItem('pd_admin');location.reload();};
-
+  if($('user').value.trim()==='admin'&&$('pass').value==='admin369'){sessionStorage.setItem('pd_admin_v2','1');$('loginErr').textContent='';showApp();window.scrollTo(0,0);}
+  else{$('loginErr').textContent='Incorrect username or password. Access denied.';$('pass').value='';}};
+$('logout').onclick=()=>{sessionStorage.removeItem('pd_admin_v2');location.reload();};
 /* ---------- templates ---------- */
 const TEMPLATES=[
 ['✉️ Polite email','Draft a polite, professional email asking my manager for a salary raise, mentioning my recent achievements.'],
@@ -29,7 +27,6 @@ const TEMPLATES=[
 ['🪄 Prompt master','Teach me how to write great AI prompts, with a formula and 3 before-and-after examples.']];
 $('templates').innerHTML=TEMPLATES.map((t,i)=>'<button class="tpl" data-t="'+i+'"><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></button>').join('');
 document.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{$('prompt').value=TEMPLATES[+b.dataset.t][1];countWords();$('studio').scrollIntoView({behavior:'smooth'});$('prompt').focus();});
-
 /* ---------- composer ---------- */
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b));
   $('novaPanel').classList.toggle('dim',mode==='sage');$('sagePanel').classList.toggle('dim',mode==='nova');});
@@ -39,7 +36,6 @@ $('creativity').oninput=e=>$('creVal').textContent=e.target.value+'%';
 $('surprise').onclick=()=>{const t=TEMPLATES[Math.floor(Math.random()*TEMPLATES.length)];$('prompt').value=t[1];countWords();};
 $('improve').onclick=()=>{const p=$('prompt').value.trim();if(!p){$('prompt').value='Write about: ';$('prompt').focus();return;}
   $('prompt').value='Act as a world-class expert. Task: '+p.replace(/\.*$/,'')+'.\nContext: I need a practical result I can use today.\nTone: '+$('tone').value+'. Length: '+$('length').value+'.\nFormat: start with the best answer first, then clear steps or bullet points, then one pro tip. Avoid fluff.';countWords();};
-
 /* ---------- local duet engine ---------- */
 function topic(p){return p.replace(/^(please\s+)?(write|create|make|give me|draft|explain|plan|teach me|help me( with)?)\s+/i,'').replace(/\?+$/,'').trim()||p;}
 function intent(p){p=p.toLowerCase();
@@ -84,12 +80,10 @@ $('ask').onclick=()=>{const p=$('prompt').value.trim();if(!p){$('prompt').focus(
   if(mode!=='nova')stream($('sageAnswer'),sa,$('sageStatus'),finish);else{$('sageAnswer').innerHTML='<p class="placeholder">Sage is resting in Nova-only mode.</p>';$('sageStatus').textContent='resting';}
   document.querySelector('.panels').scrollIntoView({behavior:'smooth'});};
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('ask').click();});
-
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent='✓ Copied';setTimeout(()=>b.textContent='⧉ Copy',1400);});
 document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{if(!lastPrompt){$('verdict').textContent='Ask the duet first, then vote!';return;}
   if(b.dataset.vote==='Nova')db.nova++;else db.sage++;save();renderDash();
   $('verdict').textContent=(b.dataset.vote==='Nova'?'◆ Nova':'✿ Sage')+' wins this round! Score — Nova '+db.nova+' : '+db.sage+' Sage';});
-
 /* ---------- dashboard ---------- */
 function renderDash(){$('stPrompts').textContent=db.history.length;$('stWords').textContent=db.words.toLocaleString();
   $('stNova').textContent=db.nova;$('stSage').textContent=db.sage;
