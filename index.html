@@ -2,19 +2,109 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hardware Store Management System</title>
-<meta name="description" content="Hardware store management system with products, units, bulk stock, barcode, inventory, sales and reports.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptDuet — Free-for-Life AI Prompt Studio</title>
+<meta name="description" content="PromptDuet: a free-for-life prompt app with a ChatGPT-style and Claude-style duet, prompt improver, template library, history and dashboard. Runs in your browser, no API key.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="bg"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="grid"></span></div>
+
+<!-- LOGIN / HERO -->
+<section id="gate">
+  <div class="hero-copy">
+    <div class="logo">◐ Prompt<span>Duet</span></div>
+    <p class="badge">✦ FREE FOR LIFE · NO API KEY · NO SUBSCRIPTION</p>
+    <h1>Two AI minds.<br><em>One prompt.</em><br>Zero cost, forever.</h1>
+    <p class="lede">Ask once and watch a fast, structured <b class="teal">ChatGPT-style</b> answer duet with a thoughtful, flowing <b class="coral">Claude-style</b> answer — side by side, right in your browser.</p>
+    <div class="duet-stage" aria-hidden="true">
+      <div class="avatar nova">◆<small>NOVA</small></div>
+      <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="avatar sage">✿<small>SAGE</small></div>
+    </div>
+    <ul class="ticks"><li>⚡ Instant local answers</li><li>🪄 One-click prompt improver</li><li>📚 12 pro templates</li><li>🏆 Vote for the winner</li></ul>
+  </div>
+  <form id="loginForm" class="login-card">
+    <h2>Welcome back, Admin</h2><p>Sign in to open your prompt studio.</p>
+    <label>Username<input id="user" autocomplete="username" placeholder="admin" required></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" placeholder="••••••••" required></label>
+    <button class="primary big" type="submit">Enter PromptDuet →</button>
+    <p id="loginErr" class="err" role="alert"></p>
+    <p class="hint">Owner access — username <b>admin</b> · password <b>admin269</b></p>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
 <header>
-<h1>Hardware Store Management System</h1>
-<div class="sub">Retail And Trade &bull; Modules: Products, Units, Bulk Stock, Barcode &bull; Data saves in this browser (demo)</div>
+  <div class="logo">◐ Prompt<span>Duet</span></div>
+  <nav><a href="#studio">Studio</a><a href="#library">Library</a><a href="#dashboard">Dashboard</a></nav>
+  <div class="head-actions"><span class="free">FREE FOR LIFE</span><button id="logout" class="ghost">Log out</button></div>
 </header>
-<nav id="nav" aria-label="Main"></nav>
-<main id="main"></main>
-<noscript><p style="padding:16px">Please enable JavaScript to use this system.</p></noscript>
+
+<section class="app-hero">
+  <h1>What shall the duet<br><em>create for you today?</em></h1>
+  <p>Nova answers fast and structured. Sage answers deep and thoughtful. You pick the winner.</p>
+</section>
+
+<main id="studio">
+  <section class="composer card">
+    <div class="modes" role="tablist">
+      <button data-mode="duet" class="mode on">◐ Duet — both</button>
+      <button data-mode="nova" class="mode">◆ Nova only</button>
+      <button data-mode="sage" class="mode">✿ Sage only</button>
+    </div>
+    <textarea id="prompt" rows="4" placeholder="Ask anything… e.g. Write a marketing plan for my hardware store, explain photosynthesis simply, or draft a polite email asking for a raise."></textarea>
+    <div class="controls">
+      <label>Tone<select id="tone"><option>Professional</option><option>Friendly</option><option>Persuasive</option><option>Simple &amp; clear</option><option>Creative</option></select></label>
+      <label>Length<select id="length"><option>Balanced</option><option>Short</option><option>Detailed</option></select></label>
+      <label class="slider">Creativity <b id="creVal">60%</b><input id="creativity" type="range" min="0" max="100" value="60"></label>
+      <span id="wordCount" class="muted">0 words</span>
+    </div>
+    <div class="composer-actions">
+      <button id="improve" class="ghost">🪄 Improve my prompt</button>
+      <button id="surprise" class="ghost">🎲 Surprise me</button>
+      <button id="ask" class="primary big">Ask the duet ▶</button>
+    </div>
+    <p class="muted small">Honest note: Nova &amp; Sage are free local engines styled after ChatGPT and Claude. They run entirely in your browser — that is why PromptDuet can be free for life with no key and no bills. Your prompts never leave this device.</p>
+  </section>
+
+  <section class="panels">
+    <article class="panel nova-panel" id="novaPanel">
+      <header><div class="avatar sm nova">◆</div><div><h3>Nova</h3><p>ChatGPT-style · fast &amp; structured</p></div><span class="status" id="novaStatus">ready</span></header>
+      <div class="answer" id="novaAnswer"><p class="placeholder">Nova's answer will stream in here…</p></div>
+      <footer><button class="ghost act" data-copy="novaAnswer">⧉ Copy</button><button class="ghost act" data-vote="Nova">🏆 Nova wins</button></footer>
+    </article>
+    <article class="panel sage-panel" id="sagePanel">
+      <header><div class="avatar sm sage">✿</div><div><h3>Sage</h3><p>Claude-style · thoughtful &amp; flowing</p></div><span class="status" id="sageStatus">ready</span></header>
+      <div class="answer" id="sageAnswer"><p class="placeholder">Sage's answer will stream in here…</p></div>
+      <footer><button class="ghost act" data-copy="sageAnswer">⧉ Copy</button><button class="ghost act" data-vote="Sage">🏆 Sage wins</button></footer>
+    </article>
+  </section>
+  <p id="verdict" class="verdict" role="status"></p>
+
+  <section id="library" class="card">
+    <h2>📚 Prompt library <span class="muted">— tap a template to load it</span></h2>
+    <div id="templates" class="templates"></div>
+  </section>
+
+  <section id="dashboard">
+    <h2 class="dash-title">📊 Your dashboard</h2>
+    <div class="stats">
+      <div class="stat"><b id="stPrompts">0</b><span>Prompts asked</span></div>
+      <div class="stat"><b id="stWords">0</b><span>Words generated</span></div>
+      <div class="stat"><b id="stNova">0</b><span>Nova wins ◆</span></div>
+      <div class="stat"><b id="stSage">0</b><span>Sage wins ✿</span></div>
+      <div class="stat"><b>Rs 0</b><span>Cost, forever</span></div>
+    </div>
+    <div class="card">
+      <div class="row-between"><h3>🕘 History</h3><span><button id="exportBtn" class="ghost">⬇ Export .txt</button> <button id="clearBtn" class="ghost danger">Clear history</button></span></div>
+      <div id="history"><p class="muted">No prompts yet — ask your first question above.</p></div>
+    </div>
+  </section>
+</main>
+<footer class="site-foot">PromptDuet by Agha · Free for life · Runs 100% in your browser · Nova ◆ + Sage ✿</footer>
+</div>
 <script src="script.js"></script>
 </body>
 </html>
