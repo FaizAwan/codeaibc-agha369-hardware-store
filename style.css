@@ -55,3 +55,4 @@ textarea{resize:vertical;font-size:17px;line-height:1.55}
 .site-foot{text-align:center;color:#7d86ad;padding:34px 16px 46px}
 @media(max-width:860px){#gate{grid-template-columns:1fr;padding-top:30px}.panels{grid-template-columns:1fr}nav{display:none}header{padding:14px 16px}.avatar{width:82px;height:82px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
